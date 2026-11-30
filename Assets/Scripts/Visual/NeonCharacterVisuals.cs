@@ -12,12 +12,23 @@ public class NeonCharacterVisuals : MonoBehaviour
 
     private readonly List<Material> ownedMaterials = new List<Material>();
     private Transform visualRoot;
+    private NeonCharacterAnimator motion;
+
+    // 当たり判定カプセル（高さ2）の底の位置。3Dモデルの足元をここに合わせる。
+    private const float GroundY = -1f;
+
+    /// <summary>Resources/Models に3Dモデルがあれば、それを表示に使う（docs/MODELS.md）。</summary>
+    private bool TryUseModel(string modelName, float height)
+    {
+        return ModelLibrary.TryAttach(visualRoot, modelName, height, GroundY);
+    }
 
     public void BuildPlayer()
     {
         if (visualRoot != null) return;
         CreateRoot();
         HideRootRenderers();
+        if (TryUseModel("Player", 2.0f)) return;
 
         Material armor = MakeMaterial(new Color(0.055f, 0.10f, 0.18f), new Color(0.02f, 0.28f, 0.48f), 0.8f);
         Material bright = MakeMaterial(new Color(0.12f, 0.78f, 1f), new Color(0.05f, 0.65f, 1f), 3.2f);
@@ -41,6 +52,7 @@ public class NeonCharacterVisuals : MonoBehaviour
         if (visualRoot != null) return;
         CreateRoot();
         HideRootRenderers();
+        if (TryUseModel("Enemy_Grunt", 1.8f)) return;
 
         Material shell = MakeMaterial(new Color(0.16f, 0.035f, 0.20f), new Color(0.35f, 0.015f, 0.5f), 0.9f);
         Material core = MakeMaterial(new Color(1f, 0.12f, 0.28f), new Color(1f, 0.015f, 0.08f), 3f);
@@ -71,6 +83,8 @@ public class NeonCharacterVisuals : MonoBehaviour
         if (visualRoot != null) return;
         CreateRoot();
         HideRootRenderers();
+        motion.Configure(0.05f, 16f);
+        if (TryUseModel("Enemy_Runner", 1.8f)) return;
 
         Material shell = MakeMaterial(new Color(0.02f, 0.2f, 0.16f), new Color(0.0f, 0.8f, 0.55f), 1.2f);
         Material core = MakeMaterial(new Color(0.6f, 1f, 0.3f), new Color(0.4f, 1f, 0.1f), 3.5f);
@@ -87,6 +101,8 @@ public class NeonCharacterVisuals : MonoBehaviour
         if (visualRoot != null) return;
         CreateRoot();
         HideRootRenderers();
+        motion.Configure(0.14f, 4f);
+        if (TryUseModel("Enemy_Shooter", 1.8f)) return;
 
         Material shell = MakeMaterial(new Color(0.22f, 0.12f, 0.02f), new Color(0.9f, 0.45f, 0.02f), 1.0f);
         Material core = MakeMaterial(new Color(1f, 0.8f, 0.2f), new Color(1f, 0.6f, 0.05f), 3.5f);
@@ -105,6 +121,8 @@ public class NeonCharacterVisuals : MonoBehaviour
         if (visualRoot != null) return;
         CreateRoot();
         HideRootRenderers();
+        motion.Configure(0.03f, 6f);
+        if (TryUseModel("Enemy_Brute", 1.8f)) return;
 
         Material shell = MakeMaterial(new Color(0.22f, 0.04f, 0.02f), new Color(0.9f, 0.15f, 0.02f), 1.3f);
         Material core = MakeMaterial(new Color(1f, 0.55f, 0.1f), new Color(1f, 0.35f, 0.02f), 3.5f);
@@ -122,6 +140,7 @@ public class NeonCharacterVisuals : MonoBehaviour
         if (visualRoot != null) return;
         CreateRoot();
         HideRootRenderers();
+        if (TryUseModel("Boss", 2.6f)) return;
 
         Material shell = MakeMaterial(new Color(0.10f, 0.035f, 0.22f), new Color(0.42f, 0.04f, 0.9f), 1.8f);
         Material core = MakeMaterial(new Color(0.2f, 0.9f, 1f), new Color(0.1f, 0.7f, 1f), 4f);
@@ -140,6 +159,7 @@ public class NeonCharacterVisuals : MonoBehaviour
         GameObject root = new GameObject("NeonVisualRoot");
         visualRoot = root.transform;
         visualRoot.SetParent(transform, false);
+        motion = root.AddComponent<NeonCharacterAnimator>();
     }
 
     private void HideRootRenderers()

@@ -173,6 +173,13 @@
 - HUD：画面上部中央にレベル・経験値ゲージ・進化コア（3個）、画面右下に残り時間・撃破数・HPゲージを表示する。HPは残量で緑→黄→赤紫に変化し、ボス戦（残り30秒）は時間表示とパネルが赤紫になり「BOSS PHASE」を表示する。
 - 新しいUIを追加するときは、`OnGUI` の先頭で `NeonUI.Apply()` を呼び、色は `NeonUI` の定数（Cyan / Violet / Magenta / Green）を使うこと。
 
+### 2.11 見た目の強化と3Dモデル差し替え
+
+- **差し替え機構（`ModelLibrary`）**：`Assets/Resources/Models/` に `Player`、`Enemy_Grunt`、`Enemy_Runner`、`Enemy_Shooter`、`Enemy_Brute`、`Boss`、`Arena` という名前のFBX／Prefabを置くと、同名のコード生成モデルの代わりに自動で使われる。大きさ・足元の位置・URP用マテリアル変換・Collider除去は自動。手順は `docs/MODELS.md`。モデルが無ければ従来どおり動く。
+- **簡易アニメーション（`NeonCharacterAnimator`）**：移動速度に応じた浮き沈み・前傾・左右の揺れ。ランナーは前傾が大きく、シューターはよく浮く、ブルートは重い。コード生成モデルにも読み込んだモデルにも効く。
+- **フィールド（`NeonArenaVisuals`）**：パネル継ぎ目と発光ラインのあるタイル床（テクスチャはコードで生成）、霧、暗い背景色、アリーナ外周の発光ビル群（56棟）を追加。
+- 外部のモデルを使う場合は、ライセンスの確認とクレジットの記載が必要（`docs/MODELS.md` の「5.」）。
+
 ### 2.10 敵の種類
 
 `EnemyType`（`EnemyAI.cs`）で4種類を定義し、`EnemySpawner` が進行度（加速後）に応じて出現を抽選する。
@@ -224,6 +231,8 @@
 | `Assets/Scripts/Game/TitleScreen.cs` | タイトル画面（難易度選択・遊び方・START）。表示中は `Time.timeScale = 0` でゲームを停止。自動生成されるため配置不要 |
 | `Assets/Scripts/Audio/MusicManager.cs` | BGMの合成・ループ再生・ボス戦での切り替え・状況に応じた音量調整 |
 | `Assets/Scripts/Visual/NeonEffects.cs` / `NeonRing.cs` | 敵撃破・ボス撃破・進化・レベルアップのパーティクルと発光リング |
+| `Assets/Scripts/Visual/ModelLibrary.cs` | `Resources/Models` の3Dモデルを読み込み、大きさ・位置・マテリアルを自動調整して表示に使う |
+| `Assets/Scripts/Visual/NeonCharacterAnimator.cs` | 移動に合わせた浮き沈み・前傾・揺れの簡易アニメーション |
 | `Assets/Scripts/Visual/NeonUI.cs` | UI共通のネオン調スキン、パネル・ゲージ・影付き文字の描画ヘルパー |
 | `Assets/Scripts/Visual/ScreenFlash.cs` | 被弾・レベルアップ・ボス登場時の画面フラッシュ |
 | `Assets/Scripts/Audio/SoundManager.cs` | 効果音をC#から合成し、ゲーム内イベントに応じて再生 |
@@ -300,6 +309,8 @@ Unityに戻り、スクリプトのコンパイルが完了するまで待つ。
 ---
 
 ## 6. 開発履歴
+
+- 2026-11-19：見た目の強化。3Dモデル差し替え機構（`ModelLibrary`、`Resources/Models`、`docs/MODELS.md`）、簡易アニメーション（`NeonCharacterAnimator`）、タイル床・霧・外周ビル群を追加。実際の3Dモデルファイルは未導入（コード生成モデルのまま）。Unity上でのコンパイル・見た目の確認は未実施。
 
 - 2026-11-19：敵を4種類に拡張（ランナー・シューター・ブルートを追加）。種類ごとのモデル・能力・出現時期を実装。タイトルの遊び方、操作マニュアル、自己採点メモも更新。Unity上でのコンパイル・バランス確認は未実施。
 
@@ -390,6 +401,7 @@ Unityに戻り、スクリプトのコンパイルが完了するまで待つ。
 | 22 | 撃破・進化・レベルアップの演出を実装し、レベルアップと敵の強化のペースを高速化（2026-11-19）。 |
 | 23 | ビルド設定にSampleSceneを登録し、操作マニュアルと自己採点メモを作成（2026-11-19）。 |
 | 24 | 敵の種類を増やし（ランナー・シューター・ブルート）、時間とともに出現させる（2026-11-19）。 |
+| 25 | 3Dモデル差し替え機構と簡易アニメーション、フィールドの見た目強化を実装（2026-11-19）。 |
 
 ---
 
