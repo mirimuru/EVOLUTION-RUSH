@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
@@ -15,6 +16,8 @@ public class EnergyProjectile : MonoBehaviour
     private Rigidbody rb;
     private bool initialized;
     private bool hasHit;
+    private int pierceRemaining;
+    private readonly HashSet<EnemyHealth> hitEnemies = new HashSet<EnemyHealth>();
     // 弾ごとにMaterialを作ると解放されず増え続けるため、1つを共有する。
     private static Material trailMaterial;
 
@@ -41,6 +44,12 @@ public class EnergyProjectile : MonoBehaviour
     /// <summary>
     /// 発射時に攻撃方向と威力を設定する。
     /// </summary>
+    /// <summary>敵を貫通できる回数を設定する（0なら最初に当たった敵で消える）。</summary>
+    public void SetPierce(int count)
+    {
+        pierceRemaining = Mathf.Max(0, count);
+    }
+
     public void Initialize(Vector3 direction, float projectileSpeed, int projectileDamage, float projectileLifetime)
     {
         if (rb == null)
@@ -132,9 +141,22 @@ public class EnergyProjectile : MonoBehaviour
             return;
         }
 
-        hasHit = true;
+        // 貫通中に同じ敵へ何度も当たらないようにする。
+        if (!hitEnemies.Add(enemy))
+        {
+            return;
+        }
+
         enemy.TakeDamage(damage);
         EnemyHitEffect.Create(other.ClosestPoint(transform.position));
+
+        if (pierceRemaining > 0)
+        {
+            pierceRemaining--;
+            return;
+        }
+
+        hasHit = true;
         Destroy(gameObject);
     }
 }

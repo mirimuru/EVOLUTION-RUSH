@@ -5,6 +5,6 @@ public enum EnergyAttackUpgradeType
 {
     Damage,
     FireRate,
-    ProjectileSpeed,
-    AttackRange
+    Pierce,      // 弾が敵を貫通する（最大3段階）
+    MultiShot    // 同時に撃つ弾が増える（最大3段階）
 }

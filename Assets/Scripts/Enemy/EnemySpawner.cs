@@ -11,17 +11,17 @@ public class EnemySpawner : MonoBehaviour
     [SerializeField] private Transform player;
 
     [Header("Spawn Settings")]
-    [SerializeField] private float baseSpawnInterval = 1.5f;
+    [SerializeField] private float initialSpawnInterval = 2.2f;
     [SerializeField] private float spawnMinDistance = 9f;
     [SerializeField] private float spawnMaxDistance = 12f;
-    [SerializeField] private int baseMaxEnemies = 14;
+    [SerializeField] private int initialMaxEnemies = 12;
 
     [Header("Difficulty Ramp")]
     // 敵が強くなる速さ。2なら、制限時間の半分（90秒）で最大の強さに達する。
     [SerializeField] private float difficultyRampSpeed = 1.7f;
     // 最大の強さに達したときの倍率（生成間隔は小さいほど速く出現する）。
-    [SerializeField] private float finalSpawnIntervalScale = 0.35f;
-    [SerializeField] private float finalEnemyCountScale = 2.5f;
+    [SerializeField] private float finalSpawnIntervalRatio = 0.65f;
+    [SerializeField] private float finalEnemyCountRatio = 1.8f;
     [SerializeField] private float finalEnemyHealthScale = 2.8f;
     [SerializeField] private float finalEnemySpeedScale = 1.35f;
 
@@ -32,7 +32,10 @@ public class EnemySpawner : MonoBehaviour
     [SerializeField] private float bruteStartProgress = 0.50f;
 
     [Header("Boss Settings")]
-    [SerializeField] private int bossHealth = 120;
+    // ボス戦中の雑魚の出現間隔（大きいほど出にくい）と最大数の倍率。
+    [SerializeField] private float bossPhaseIntervalScale = 1.6f;
+    [SerializeField] private float bossPhaseCountScale = 0.6f;
+    [SerializeField] private int bossMaxHealth = 80;
     [SerializeField] private float bossSpawnDistance = 15f;
 
     private float spawnTimer;
@@ -60,10 +63,18 @@ public class EnemySpawner : MonoBehaviour
         spawnTimer += Time.deltaTime;
         float intervalMultiplier = GameSettings.Instance != null ? GameSettings.Instance.SpawnIntervalMultiplier : 1f;
         float countMultiplier = GameSettings.Instance != null ? GameSettings.Instance.EnemyCountMultiplier : 1f;
-        float timeSpawnMultiplier = Mathf.Lerp(1f, finalSpawnIntervalScale, ramp);
-        float timeCountMultiplier = Mathf.Lerp(1f, finalEnemyCountScale, ramp);
-        float currentSpawnInterval = Mathf.Max(0.2f, baseSpawnInterval * intervalMultiplier * timeSpawnMultiplier);
-        int currentMaxEnemies = Mathf.Max(1, Mathf.CeilToInt(baseMaxEnemies * countMultiplier * timeCountMultiplier));
+        float timeSpawnMultiplier = Mathf.Lerp(1f, finalSpawnIntervalRatio, ramp);
+        float timeCountMultiplier = Mathf.Lerp(1f, finalEnemyCountRatio, ramp);
+        // ボス戦中は雑魚の出現を抑え、ボスに集中できるようにする。
+        bool bossPhase = session != null && session.BossPhaseStarted;
+        if (bossPhase)
+        {
+            timeSpawnMultiplier *= bossPhaseIntervalScale;
+            timeCountMultiplier *= bossPhaseCountScale;
+        }
+
+        float currentSpawnInterval = Mathf.Max(0.2f, initialSpawnInterval * intervalMultiplier * timeSpawnMultiplier);
+        int currentMaxEnemies = Mathf.Max(1, Mathf.CeilToInt(initialMaxEnemies * countMultiplier * timeCountMultiplier));
 
         if (spawnTimer >= currentSpawnInterval)
         {
@@ -103,7 +114,7 @@ public class EnemySpawner : MonoBehaviour
         bossVisuals.BuildBoss();
 
         EnemyHealth health = boss.AddComponent<EnemyHealth>();
-        health.SetMaxHealth(bossHealth);
+        health.SetMaxHealth(bossMaxHealth);
         BossAI bossAI = boss.AddComponent<BossAI>();
         bossAI.SetTarget(player);
         SoundManager.Play(SoundManager.Effect.BossSpawn);

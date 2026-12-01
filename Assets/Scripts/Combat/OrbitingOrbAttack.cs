@@ -7,12 +7,12 @@ using UnityEngine;
 public class OrbitingOrbAttack : MonoBehaviour
 {
     [Header("Orb Settings")]
-    [SerializeField] private int orbCount = 1;
-    [SerializeField] private float orbitRadius = 2f;
-    [SerializeField] private float rotationSpeed = 120f;
-    [SerializeField] private float orbSize = 0.65f;
-    [SerializeField] private int damage = 1;
-    [SerializeField] private float hitInterval = 0.6f;
+    [SerializeField] private int orbCount = 2;
+    [SerializeField] private float orbitRadius = 2.4f;
+    [SerializeField] private float rotationSpeed = 150f;
+    [SerializeField] private float orbSize = 0.8f;
+    [SerializeField] private int damage = 2;
+    [SerializeField] private float hitInterval = 0.4f;
 
     private readonly List<GameObject> orbs = new List<GameObject>();
     private readonly Dictionary<EnemyHealth, float> nextHitTimes = new Dictionary<EnemyHealth, float>();
@@ -143,7 +143,7 @@ public class OrbitingOrbAttack : MonoBehaviour
     {
         if (BranchChosen) return false;
         if (addOrbs) { orbCount = Mathf.Min(8, orbCount + 2); RebuildOrbs(); }
-        else { damage += 3; orbitRadius += 0.4f; }
+        else { damage += 4; orbitRadius += 0.6f; }
         BranchChosen = true;
         return true;
     }
@@ -151,7 +151,7 @@ public class OrbitingOrbAttack : MonoBehaviour
     public bool ApplyEvolution()
     {
         if (!BranchChosen || IsEvolved) return false;
-        damage += 3; orbitRadius += 0.6f;
+        damage += 4; orbitRadius += 0.6f;
         rotationSpeed = Mathf.Min(480f, rotationSpeed * 1.35f);
         IsEvolved = true;
         return true;

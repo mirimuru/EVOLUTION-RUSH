@@ -10,8 +10,8 @@ public class PlayerExperience : MonoBehaviour
     {
         EnergyDamage,
         EnergyFireRate,
-        EnergyProjectileSpeed,
-        EnergyAttackRange,
+        EnergyPierce,
+        EnergyMultiShot,
         UnlockOrbitingOrb,
         OrbCount,
         OrbDamage,
@@ -182,11 +182,11 @@ public class PlayerExperience : MonoBehaviour
             if (playerAttack.FireRateUpgradeLevel < 5)
                 available.Add(new UpgradeChoice(UpgradeKind.EnergyFireRate, "エネルギー弾：連射速度強化", "発射間隔を短縮"));
 
-            if (playerAttack.ProjectileSpeedUpgradeLevel < 5)
-                available.Add(new UpgradeChoice(UpgradeKind.EnergyProjectileSpeed, "エネルギー弾：弾速強化", "エネルギー弾が速くなる"));
+            if (playerAttack.PierceUpgradeLevel < 3)
+                available.Add(new UpgradeChoice(UpgradeKind.EnergyPierce, "エネルギー弾：貫通強化", "弾が敵を貫通し、一直線の敵をまとめて倒せる"));
 
-            if (playerAttack.AttackRangeUpgradeLevel < 5)
-                available.Add(new UpgradeChoice(UpgradeKind.EnergyAttackRange, "エネルギー弾：射程強化", "攻撃できる距離が伸びる"));
+            if (playerAttack.MultiShotUpgradeLevel < 3)
+                available.Add(new UpgradeChoice(UpgradeKind.EnergyMultiShot, "エネルギー弾：弾数増加", "同時に撃つ弾が1発増え、扇状に広がる"));
         }
 
         if (orbitingOrbAttack == null)
@@ -327,11 +327,11 @@ public class PlayerExperience : MonoBehaviour
             case UpgradeKind.EnergyFireRate:
                 applied = playerAttack != null && playerAttack.ApplyUpgrade(EnergyAttackUpgradeType.FireRate);
                 break;
-            case UpgradeKind.EnergyProjectileSpeed:
-                applied = playerAttack != null && playerAttack.ApplyUpgrade(EnergyAttackUpgradeType.ProjectileSpeed);
+            case UpgradeKind.EnergyPierce:
+                applied = playerAttack != null && playerAttack.ApplyUpgrade(EnergyAttackUpgradeType.Pierce);
                 break;
-            case UpgradeKind.EnergyAttackRange:
-                applied = playerAttack != null && playerAttack.ApplyUpgrade(EnergyAttackUpgradeType.AttackRange);
+            case UpgradeKind.EnergyMultiShot:
+                applied = playerAttack != null && playerAttack.ApplyUpgrade(EnergyAttackUpgradeType.MultiShot);
                 break;
             case UpgradeKind.UnlockOrbitingOrb:
                 if (orbitingOrbAttack == null)

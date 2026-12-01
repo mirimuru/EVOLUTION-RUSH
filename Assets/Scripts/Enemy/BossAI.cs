@@ -5,11 +5,11 @@ using UnityEngine;
 [RequireComponent(typeof(EnemyHealth))]
 public class BossAI : MonoBehaviour
 {
-    [SerializeField] private float moveSpeed = 1.8f;
-    [SerializeField] private float attackInterval = 4.5f;
-    [SerializeField] private float attackRadius = 4.5f;
-    [SerializeField] private int attackDamage = 20;
-    [SerializeField] private float warningDuration = 1.1f;
+    [SerializeField] private float moveSpeed = 1.6f;
+    [SerializeField] private float attackInterval = 5.5f;
+    [SerializeField] private float attackRadius = 4.2f;
+    [SerializeField] private int attackDamage = 12;
+    [SerializeField] private float warningDuration = 1.3f;
 
     private Rigidbody rb;
     private Transform target;

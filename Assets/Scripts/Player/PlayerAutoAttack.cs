@@ -33,8 +33,8 @@ public class PlayerAutoAttack : MonoBehaviour
     [Header("Upgrade Levels")]
     [SerializeField] private int damageUpgradeLevel;
     [SerializeField] private int fireRateUpgradeLevel;
-    [SerializeField] private int projectileSpeedUpgradeLevel;
-    [SerializeField] private int attackRangeUpgradeLevel;
+    [SerializeField] private int pierceUpgradeLevel;
+    [SerializeField] private int multiShotUpgradeLevel;
 
     private void Awake()
     {
@@ -46,8 +46,8 @@ public class PlayerAutoAttack : MonoBehaviour
 
     public int DamageUpgradeLevel => damageUpgradeLevel;
     public int FireRateUpgradeLevel => fireRateUpgradeLevel;
-    public int ProjectileSpeedUpgradeLevel => projectileSpeedUpgradeLevel;
-    public int AttackRangeUpgradeLevel => attackRangeUpgradeLevel;
+    public int PierceUpgradeLevel => pierceUpgradeLevel;
+    public int MultiShotUpgradeLevel => multiShotUpgradeLevel;
 
     public int CurrentDamage => attackDamage;
     public float CurrentAttackInterval => attackInterval;
@@ -55,11 +55,11 @@ public class PlayerAutoAttack : MonoBehaviour
     public float CurrentAttackRange => attackRange;
     public bool BranchChosen => branchChosen;
     public bool IsEvolved => evolved;
-    public int TotalUpgradeLevel => damageUpgradeLevel + fireRateUpgradeLevel + projectileSpeedUpgradeLevel + attackRangeUpgradeLevel;
+    public int TotalUpgradeLevel => damageUpgradeLevel + fireRateUpgradeLevel + pierceUpgradeLevel + multiShotUpgradeLevel;
 
     /// <summary>
     /// レベルアップなどから呼び出し、エネルギー弾を強化する。
-    /// 各強化は最大5段階。
+    /// ダメージ・連射は最大5段階、貫通・弾数は最大3段階。
     /// </summary>
     public bool ApplyUpgrade(EnergyAttackUpgradeType upgradeType)
     {
@@ -77,16 +77,14 @@ public class PlayerAutoAttack : MonoBehaviour
                 fireRateUpgradeLevel++;
                 break;
 
-            case EnergyAttackUpgradeType.ProjectileSpeed:
-                if (projectileSpeedUpgradeLevel >= 5) return false;
-                projectileSpeed = Mathf.Min(40f, projectileSpeed * 1.15f);
-                projectileSpeedUpgradeLevel++;
+            case EnergyAttackUpgradeType.Pierce:
+                if (pierceUpgradeLevel >= 3) return false;
+                pierceUpgradeLevel++;
                 break;
 
-            case EnergyAttackUpgradeType.AttackRange:
-                if (attackRangeUpgradeLevel >= 5) return false;
-                attackRange = Mathf.Min(30f, attackRange + 2f);
-                attackRangeUpgradeLevel++;
+            case EnergyAttackUpgradeType.MultiShot:
+                if (multiShotUpgradeLevel >= 3) return false;
+                multiShotUpgradeLevel++;
                 break;
 
             default:
@@ -104,8 +102,8 @@ public class PlayerAutoAttack : MonoBehaviour
         attackDamage = initialAttackDamage;
         damageUpgradeLevel = 0;
         fireRateUpgradeLevel = 0;
-        projectileSpeedUpgradeLevel = 0;
-        attackRangeUpgradeLevel = 0;
+        pierceUpgradeLevel = 0;
+        multiShotUpgradeLevel = 0;
         branchChosen = false;
         evolved = false;
         nextAttackTime = 0f;
@@ -197,6 +195,22 @@ public class PlayerAutoAttack : MonoBehaviour
 
     private void FireProjectile(Vector3 direction)
     {
+        // 弾数強化の分だけ、扇状に同時発射する。
+        int shots = 1 + multiShotUpgradeLevel;
+        const float spreadStep = 9f;
+        float startAngle = -spreadStep * (shots - 1) * 0.5f;
+
+        for (int i = 0; i < shots; i++)
+        {
+            Vector3 shotDirection = Quaternion.AngleAxis(startAngle + spreadStep * i, Vector3.up) * direction;
+            SpawnProjectile(shotDirection, pierceUpgradeLevel);
+        }
+
+        SoundManager.Play(SoundManager.Effect.PlayerShoot);
+    }
+
+    private void SpawnProjectile(Vector3 direction, int pierce)
+    {
         Vector3 spawnPosition;
 
         if (muzzlePoint != null)
@@ -248,7 +262,7 @@ public class PlayerAutoAttack : MonoBehaviour
         }
 
         projectile.Initialize(direction, projectileSpeed, attackDamage, projectileLifetime);
-        SoundManager.Play(SoundManager.Effect.PlayerShoot);
+        projectile.SetPierce(pierce);
     }
 
     // 発射のたびにMaterialを作らず、1つを使い回す。
